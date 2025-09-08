@@ -4,6 +4,12 @@ var bcrypt = require("bcrypt");
 var saltrounds = 10;
 const { ObjectId } = require("mongodb");
 
+var ResponseType = {
+  INVALID_USERNAME: 0,
+  INVALID_PASSWORD: 1,
+  SUCCESS: 2,
+}
+
 /* GET users listing. */
 router.get("/", function (req, res, next) {
   res.send("respond with a resource");
@@ -76,12 +82,15 @@ router.post("/signin", async function (req, res, next) {
         req.session.userId = existingUser._id.toString();
         req.session.username = existingUser.username;
         req.session.nickname = existingUser.nickname;
-        res.json({ message: "로그인 성공" });
+        // res.json({ message: "로그인 성공" });
+        res.json({ result: ResponseType.SUCCESS });
       } else {
-        res.json({ message: "비밀번호를 확인해주세요." });
+        // res.json({ message: "비밀번호를 확인해주세요." });
+        res.json({ result: ResponseType.INVALID_PASSWORD });
       }
     } else {
-      res.json({ message: "존재하지 않는 사용자입니다." });
+      // res.json({ message: "존재하지 않는 사용자입니다." });
+      res.json({ result: ResponseType.INVALID_USERNAME });
     }
   } catch (err) {
     console.error("로그인 중 오류 발생:", err);
